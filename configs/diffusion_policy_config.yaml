@@ -1,0 +1,123 @@
+# Diffusion Policy configuration for JIGSAWS Suturing task
+# Training: python scripts/train.py --config configs/diffusion_policy_config.yaml
+#
+# Reference: Chi et al., "Diffusion Policy: Visuomotor Policy Learning via
+# Action Diffusion." RSS 2023. https://arxiv.org/abs/2303.04137
+
+experiment:
+  name: "diffusion_suturing"
+  tags: ["diffusion", "suturing", "jigsaws", "ddpm", "action-chunking"]
+  description: "DDPM-based action diffusion policy on JIGSAWS Suturing"
+
+# ── Data ──────────────────────────────────────────────────────────────────
+data:
+  root: "data/JIGSAWS"
+  task: "Suturing"
+  surgeon_ids: ["B", "C", "D", "E", "F", "G", "H", "I"]
+  action_chunk_size: 16              # Action prediction horizon T_action
+  obs_history: 2                     # Observation conditioning frames T_obs
+  target_freq_hz: 30.0
+  load_video: true
+  image_size: [224, 224]
+  normalise_actions: true
+  val_fraction: 0.1
+
+  augmentation:
+    enabled: true
+    action_noise_std: 0.002          # Very small noise (diffusion handles multi-modality)
+    temporal_jitter_frames: 1
+    random_crop_scale: [0.9, 1.0]
+    color_jitter_brightness: 0.15
+    color_jitter_contrast: 0.15
+    color_jitter_saturation: 0.1
+    color_jitter_hue: 0.03
+    augment_prob: 0.5
+
+# ── Model ─────────────────────────────────────────────────────────────────
+model:
+  type: "diffusion"
+
+  # Visual encoder
+  obs_dim: 14
+  action_dim: 16
+  action_horizon: 16                 # T_action: actions generated per inference
+  obs_horizon: 2                     # T_obs: observation conditioning frames
+  image_feature_dim: 512
+  pretrained_encoder: true
+
+  # Diffusion noise schedule
+  noise_schedule:
+    num_diffusion_steps: 100         # Training: T diffusion steps
+    num_inference_steps: 10          # Inference: DDIM steps (10-step ≈ 45ms)
+    beta_schedule: "cosine"          # cosine | linear | sqrt
+    clip_sample: true
+    prediction_type: "epsilon"       # epsilon (noise prediction) | sample (x0)
+
+  # Conditional U-Net architecture
+  unet:
+    time_emb_dim: 256
+    down_channels: [256, 512, 1024]
+    up_channels: [1024, 512, 256]
+    kernel_size: 5
+
+  # Inference sampler
+  sampler:
+    type: "ddim"                     # ddim (fast) | ddpm (slower, stochastic)
+    eta: 0.0                         # DDIM stochasticity (0 = deterministic)
+
+# ── Training ──────────────────────────────────────────────────────────────
+training:
+  n_epochs: 200                      # Diffusion needs more epochs than BC
+  batch_size: 64
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-6              # Smaller weight decay for diffusion
+  grad_clip_norm: 1.0
+  lr_scheduler: "cosine"
+  use_amp: true
+
+  optimizer: "adamw"
+  betas: [0.9, 0.999]
+
+  # EMA model averaging (critical for diffusion training stability)
+  ema:
+    enabled: true
+    decay: 0.9999
+    update_after_step: 100
+    update_every: 10
+
+# ── Evaluation ────────────────────────────────────────────────────────────
+evaluation:
+  protocol: "loso"
+  n_eval_episodes: 50
+  eval_tasks: ["Suturing"]
+  metrics: ["success_rate", "path_length", "jerk", "osats", "inference_latency"]
+  inference_latency_target_ms: 50   # Max allowed latency for 30Hz control loop
+  use_ema_for_eval: true            # Evaluate using EMA model
+  ddim_steps_for_eval: 10          # DDIM steps during evaluation
+
+  expert_path_length_m: 0.412
+  expert_jerk: 0.028
+  expert_completion_time_s: 38.2
+
+# ── Checkpointing ─────────────────────────────────────────────────────────
+checkpointing:
+  output_dir: "outputs/diffusion_suturing"
+  save_every_n_epochs: 20
+  eval_every_n_epochs: 10
+  keep_n_best: 3
+  save_ema: true                     # Always save EMA model alongside base
+
+# ── Logging ───────────────────────────────────────────────────────────────
+logging:
+  use_wandb: false
+  wandb_project: "surgbot-il"
+  log_every_n_steps: 50
+  log_diffusion_samples: false      # Log denoising trajectory visualisations
+  verbose: true
+
+# ── Hardware ──────────────────────────────────────────────────────────────
+hardware:
+  device: "cuda"
+  num_workers: 4
+  pin_memory: true
+  seed: 42

@@ -1,0 +1,97 @@
+# Behavioral Cloning configuration for JIGSAWS Suturing task
+# Training: python scripts/train.py --config configs/suturing_bc_config.yaml
+
+experiment:
+  name: "bc_suturing"
+  tags: ["bc", "suturing", "jigsaws", "action-chunking"]
+  description: "ResNet18-MLP BC with action chunking on JIGSAWS Suturing"
+
+# ── Data ──────────────────────────────────────────────────────────────────
+data:
+  root: "data/JIGSAWS"                # Path to JIGSAWS dataset root
+  task: "Suturing"                    # Task: Suturing | Needle_Passing | Knot_Tying
+  surgeon_ids: ["B", "C", "D", "E", "F", "G", "H", "I"]
+  action_chunk_size: 16               # Number of future actions to predict
+  obs_history: 1                      # Number of historical frames to stack
+  target_freq_hz: 30.0                # Resample kinematics to 30 Hz
+  load_video: true                    # Load video frames (requires cv2)
+  image_size: [224, 224]             # RGB frame dimensions
+  normalise_actions: true             # Per-dimension action normalisation
+  val_fraction: 0.1                   # Fraction of data held out for validation
+
+  augmentation:
+    enabled: true
+    action_noise_std: 0.005           # Gaussian noise on normalised actions
+    temporal_jitter_frames: 2         # ±2 frame temporal jitter
+    random_crop_scale: [0.85, 1.0]
+    color_jitter_brightness: 0.2
+    color_jitter_contrast: 0.2
+    color_jitter_saturation: 0.1
+    color_jitter_hue: 0.05
+    augment_prob: 0.5
+
+# ── Model ─────────────────────────────────────────────────────────────────
+model:
+  type: "bc"
+  obs_dim: 14                         # Proprioception vector dimension
+  action_dim: 16                      # Bimanual delta pose (2x8)
+  action_chunk_size: 16
+  n_image_history: 1
+  image_feature_dim: 512             # ResNet18 output feature size
+  hidden_dims: [1024, 512, 256]      # Policy MLP hidden layer sizes
+  dropout: 0.1
+  pretrained_encoder: true           # ImageNet pretrained ResNet18
+
+  temporal_ensemble:
+    enabled: true
+    k: 0.01                          # Exponential decay coefficient
+
+# ── Training ──────────────────────────────────────────────────────────────
+training:
+  n_epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  warmup_epochs: 5
+  lr_scheduler: "cosine"             # cosine | step | exponential
+  use_amp: true                      # Automatic mixed precision
+
+  optimizer: "adamw"
+  betas: [0.9, 0.95]
+
+  # Loss weights
+  loss:
+    position_weight: 1.0
+    orientation_weight: 0.5
+    gripper_weight: 1.0
+
+# ── Evaluation ────────────────────────────────────────────────────────────
+evaluation:
+  protocol: "loso"                   # Leave-one-surgeon-out
+  n_eval_episodes: 50
+  eval_tasks: ["Suturing"]
+  metrics: ["success_rate", "path_length", "jerk", "osats"]
+  expert_path_length_m: 0.412        # Expert mean path length for OSATS
+  expert_jerk: 0.028                 # Expert mean jerk (m/s³)
+
+# ── Checkpointing ─────────────────────────────────────────────────────────
+checkpointing:
+  output_dir: "outputs/bc_suturing"
+  save_every_n_epochs: 10
+  eval_every_n_epochs: 5
+  keep_n_best: 3
+
+# ── Logging ───────────────────────────────────────────────────────────────
+logging:
+  use_wandb: false
+  wandb_project: "surgbot-il"
+  log_every_n_steps: 50
+  verbose: true
+
+# ── Hardware ──────────────────────────────────────────────────────────────
+hardware:
+  device: "cuda"                     # cuda | cpu | mps
+  num_workers: 4
+  pin_memory: true
+  seed: 42

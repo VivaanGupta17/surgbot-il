@@ -1,0 +1,52 @@
+# SurgBot-IL Dependencies
+# Install: pip install -e ".[dev]"
+# Or: pip install -r requirements.txt
+
+# ── Core Deep Learning ────────────────────────────────────────────────────
+torch>=2.0.0
+torchvision>=0.15.0
+
+# ── Scientific Python ─────────────────────────────────────────────────────
+numpy>=1.24.0
+scipy>=1.10.0
+
+# ── Configuration ─────────────────────────────────────────────────────────
+pyyaml>=6.0.0
+omegaconf>=2.3.0
+
+# ── Gym / Environments ───────────────────────────────────────────────────
+gymnasium>=0.29.0
+# gym>=0.26.0  # Legacy fallback if gymnasium unavailable
+
+# ── Data / Computer Vision ───────────────────────────────────────────────
+opencv-python>=4.8.0
+Pillow>=10.0.0
+
+# ── Visualisation & Logging ──────────────────────────────────────────────
+matplotlib>=3.7.0
+wandb>=0.15.0            # Optional: W&B experiment tracking
+tqdm>=4.65.0
+
+# ── NLP / Text Encoding (for VLA model) ──────────────────────────────────
+# transformers>=4.35.0    # Uncomment for pretrained CLIP text encoder
+# tokenizers>=0.15.0
+
+# ── Simulation (optional, for physics-accurate environments) ─────────────
+# mujoco>=3.0.0           # MuJoCo physics (recommended)
+# dm-control>=1.0.0       # DeepMind Control Suite (for mujoco)
+# surrol                  # SurRoL surgical sim: pip install surrol
+# pybullet>=3.2.5         # PyBullet physics (alternative)
+
+# ── Development Dependencies ─────────────────────────────────────────────
+# Install with: pip install -e ".[dev]"
+# pytest>=7.4.0
+# pytest-cov>=4.1.0
+# black>=23.0.0
+# ruff>=0.1.0
+# mypy>=1.5.0
+# ipython>=8.0.0
+# imageio[ffmpeg]>=2.31.0  # Video saving in demo.py
+
+# ── Optional Accelerations ────────────────────────────────────────────────
+# xformers>=0.0.22         # Flash attention for Transformer policies
+# flash-attn>=2.3.0        # Flash attention 2 (CUDA only)

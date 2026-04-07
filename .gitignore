@@ -1,0 +1,95 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution
+*.tar.gz
+*.whl
+MANIFEST
+
+# PyTest
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Data
+/data/
+*.avi
+*.mp4
+*.mkv
+
+# Model checkpoints and outputs (large files)
+outputs/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+!tests/fixtures/*.pt
+
+# Wandb
+wandb/
+
+# Logs
+logs/
+*.log
+*.out
+
+# Configs with secrets
+.env
+secrets.yaml
+
+# Compiled documentation
+docs/_build/
+docs/site/
+
+# Type stubs
+*.pyi
+
+# MyPy cache
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# Profiling
+*.prof
+
+# NumPy npy/npz outputs
+*.npy
+*.npz
+
+# Misc
+tmp/
+temp/
+scratch/
