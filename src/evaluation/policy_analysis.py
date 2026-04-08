@@ -517,3 +517,22 @@ class PolicyAnalyzer:
             "distribution_distance": dist_dist,
             "divergence": divergence_curve,
         }
+
+# save rollout as mp4 for qualitative review and debugging
+def save_rollout_video(frames, output_path, fps=30):
+    """save a list of RGB frames as an mp4 video using ffmpeg"""
+    import subprocess, os, tempfile
+    import numpy as np
+    from PIL import Image
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        for i, frame in enumerate(frames):
+            img = Image.fromarray(frame.astype(np.uint8))
+            img.save(os.path.join(tmpdir, f'frame_{i:05d}.png'))
+        cmd = [
+            'ffmpeg', '-y', '-framerate', str(fps),
+            '-i', os.path.join(tmpdir, 'frame_%05d.png'),
+            '-c:v', 'libx264', '-pix_fmt', 'yuv420p', output_path
+        ]
+        subprocess.run(cmd, check=True, capture_output=True)
+    return output_path
