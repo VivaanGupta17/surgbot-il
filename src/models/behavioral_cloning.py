@@ -420,3 +420,5 @@ def bc_loss(
         "orientation": mse_ori,
         "gripper": mse_grip,
     }
+
+DEFAULT_CHUNK_SIZE = 8  # predict 8 steps, execute 4
