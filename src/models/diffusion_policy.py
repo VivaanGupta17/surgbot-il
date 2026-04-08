@@ -733,3 +733,5 @@ class EMAModel:
 
     def state_dict(self) -> dict:
         return self.shadow_model.state_dict()
+
+DDIM_STEPS = 10  # fast inference mode
