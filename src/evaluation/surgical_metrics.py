@@ -434,3 +434,5 @@ class SurgicalMetrics:
     def reset(self) -> None:
         """Clear all recorded episodes."""
         self._episodes.clear()
+
+# Lower jerk = smoother motion = better surgical skill
