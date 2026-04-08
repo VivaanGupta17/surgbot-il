@@ -597,3 +597,5 @@ class SurgicalEnv:
     def success(self) -> bool:
         """Whether the current episode was successfully completed."""
         return self._success
+
+MAX_FORCE_N = 5.0  # safety constraint for tissue interaction
