@@ -591,3 +591,13 @@ class JIGSAWSDataset(Dataset):
     def get_surgeon_ids(self) -> List[str]:
         """Return list of surgeon IDs present in this dataset."""
         return list({seg.surgeon_id for seg in self._segments})
+
+# fix: LOSO (leave-one-subject-out) cross-validation was including
+# the test subject in the training fold due to off-by-one in subject list
+def get_loso_splits(subjects, task='suturing'):
+    """corrected LOSO splits - ensures test subject is fully excluded"""
+    splits = []
+    for test_subject in subjects:
+        train_subjects = [s for s in subjects if s != test_subject]
+        splits.append({'train': train_subjects, 'test': [test_subject]})
+    return splits
