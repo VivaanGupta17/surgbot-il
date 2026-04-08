@@ -524,3 +524,11 @@ class DAggerPolicy(nn.Module):
             "safety_violations": self.safety.violation_count,
             "total_steps": self._step_count,
         }
+
+# add action noise during DAgger data collection for better exploration
+# helps prevent the learned policy from getting stuck in sub-optimal loops
+DAGGER_EXPLORATION_NOISE = 0.02  # std dev in normalized action space
+
+def apply_exploration_noise(action, noise_scale=DAGGER_EXPLORATION_NOISE):
+    import numpy as np
+    return action + np.random.randn(*action.shape) * noise_scale
