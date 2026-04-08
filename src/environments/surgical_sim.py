@@ -599,3 +599,20 @@ class SurgicalEnv:
         return self._success
 
 MAX_FORCE_N = 5.0  # safety constraint for tissue interaction
+
+# clip actions to workspace bounds to prevent collisions with tissue/instruments
+WORKSPACE_BOUNDS = {
+    'x': (-0.15, 0.15),
+    'y': (-0.10, 0.10),
+    'z': (0.05, 0.25),
+}
+
+def clip_to_workspace(action, bounds=None):
+    """clip end-effector delta actions to safe workspace limits"""
+    if bounds is None:
+        bounds = WORKSPACE_BOUNDS
+    import numpy as np
+    low = np.array([bounds['x'][0], bounds['y'][0], bounds['z'][0]])
+    high = np.array([bounds['x'][1], bounds['y'][1], bounds['z'][1]])
+    action[:3] = np.clip(action[:3], low, high)
+    return action
